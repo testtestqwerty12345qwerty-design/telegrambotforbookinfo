@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Sotuvlar — Hisob-Kitob{% endblock %}
+{% block content %}
+
+<h2 class="section-title">🧾 Yangi sotuvni qayd qilish</h2>
+<div class="panel">
+  <form class="form-grid" method="post" action="/sales/create">
+    <div class="form-row-2">
+      <div class="field">
+        <label for="product_id">Mahsulot</label>
+        <select id="product_id" name="product_id" required>
+          {% for p in products %}
+          <option value="{{ p.id }}">{{ p.name }} — {{ p.price | price }} {{ currency }} / {{ p.unit }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="quantity">Miqdori</label>
+        <input type="number" id="quantity" name="quantity" step="0.01" min="0.01" placeholder="1" required>
+      </div>
+    </div>
+    <div class="field">
+      <label for="note">Izoh (ixtiyoriy)</label>
+      <input type="text" id="note" name="note" placeholder="Masalan: mijoz ismi">
+    </div>
+    <button type="submit" class="btn btn-primary">Sotuvni saqlash</button>
+  </form>
+</div>
+
+<div class="period-tabs">
+  <a href="/sales?period=today" class="{% if period == 'today' %}active{% endif %}">Bugun</a>
+  <a href="/sales?period=week" class="{% if period == 'week' %}active{% endif %}">7 kun</a>
+  <a href="/sales?period=month" class="{% if period == 'month' %}active{% endif %}">30 kun</a>
+  <a href="/sales?period=all" class="{% if period == 'all' %}active{% endif %}">Hammasi</a>
+</div>
+
+<div class="stat-row">
+  <div class="stat-card">
+    <div class="label">Jami summa</div>
+    <div class="value good">{{ total_sum | price }} {{ currency }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Sotuvlar soni</div>
+    <div class="value">{{ sales|length }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Jami miqdor</div>
+    <div class="value">{{ total_qty }}</div>
+  </div>
+</div>
+
+<h2 class="section-title">📋 Sotuvlar ro'yxati</h2>
+<div class="panel">
+  {% if sales %}
+    {% for s in sales %}
+    <div class="row-item">
+      <div class="row-main">
+        <div class="row-title">{{ s.product_name }}</div>
+        <div class="row-sub">
+          {{ s.created_at.strftime('%d.%m.%Y %H:%M') }} &middot; {{ s.quantity }} dona
+          {% if s.sold_by_name %} &middot; {{ s.sold_by_name }}{% endif %}
+          {% if s.note %} &middot; "{{ s.note }}"{% endif %}
+        </div>
+      </div>
+      <div class="row-amount">{{ s.total_price | price }} {{ currency }}</div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty-state">Bu davr uchun sotuvlar topilmadi.</div>
+  {% endif %}
+</div>
+
+{% endblock %}

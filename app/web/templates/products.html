@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Mahsulotlar — Hisob-Kitob{% endblock %}
+{% block content %}
+
+<h2 class="section-title">➕ Yangi mahsulot qo'shish</h2>
+<div class="panel">
+  <form class="form-grid" method="post" action="/products/create">
+    <div class="form-row-2">
+      <div class="field">
+        <label for="name">Mahsulot nomi</label>
+        <input type="text" id="name" name="name" placeholder="Masalan: Coca-Cola 1.5L" required>
+      </div>
+      <div class="field">
+        <label for="price">Narxi</label>
+        <input type="number" id="price" name="price" step="0.01" min="0" placeholder="15000" required>
+      </div>
+    </div>
+    <div class="form-row-2">
+      <div class="field">
+        <label for="unit">O'lchov birligi</label>
+        <input type="text" id="unit" name="unit" placeholder="dona" value="dona">
+      </div>
+      <div class="field">
+        <label for="description">Izoh (ixtiyoriy)</label>
+        <input type="text" id="description" name="description" placeholder="Qo'shimcha izoh">
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary">Mahsulotni qo'shish</button>
+  </form>
+</div>
+
+<h2 class="section-title">📦 Mahsulotlar ro'yxati ({{ products|length }})</h2>
+<div class="panel">
+  {% if products %}
+    {% for p in products %}
+    <div class="row-item">
+      <div class="row-main">
+        <div class="row-title">{{ p.name }}</div>
+        <div class="row-sub">{{ p.unit }}{% if p.description %} &middot; {{ p.description }}{% endif %}</div>
+      </div>
+      <div class="row-amount">{{ p.price | price }} {{ currency }}</div>
+      <div class="row-actions">
+        <button class="btn btn-sm" onclick="document.getElementById('edit-{{ p.id }}').classList.toggle('hidden')">Tahrirlash</button>
+        <form method="post" action="/products/{{ p.id }}/delete" onsubmit="return confirm('Rostdan ham o\'chirilsinmi?');" style="display:inline;">
+          <button type="submit" class="btn btn-sm btn-danger">O'chirish</button>
+        </form>
+      </div>
+    </div>
+    <div id="edit-{{ p.id }}" class="hidden" style="padding: 0 14px 14px;">
+      <form class="form-grid" style="padding: 12px; background: var(--bg-deep); border-radius: 10px;" method="post" action="/products/{{ p.id }}/update">
+        <div class="form-row-2">
+          <div class="field">
+            <label>Nomi</label>
+            <input type="text" name="name" value="{{ p.name }}" required>
+          </div>
+          <div class="field">
+            <label>Narxi</label>
+            <input type="number" name="price" step="0.01" min="0" value="{{ p.price }}" required>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label>O'lchov birligi</label>
+            <input type="text" name="unit" value="{{ p.unit }}">
+          </div>
+          <div class="field">
+            <label>Izoh</label>
+            <input type="text" name="description" value="{{ p.description or '' }}">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Saqlash</button>
+      </form>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty-state">Hali mahsulot qo'shilmagan. Yuqoridagi formadan birinchisini qo'shing.</div>
+  {% endif %}
+</div>
+
+{% endblock %}

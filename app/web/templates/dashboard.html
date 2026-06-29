@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Bosh sahifa — Hisob-Kitob{% endblock %}
+{% block content %}
+
+<div class="period-tabs">
+  <a href="/?period=today" class="{% if period == 'today' %}active{% endif %}">Bugun</a>
+  <a href="/?period=week" class="{% if period == 'week' %}active{% endif %}">7 kun</a>
+  <a href="/?period=month" class="{% if period == 'month' %}active{% endif %}">30 kun</a>
+  <a href="/?period=all" class="{% if period == 'all' %}active{% endif %}">Hammasi</a>
+</div>
+
+<div class="stat-row">
+  <div class="stat-card">
+    <div class="label">Jami summa</div>
+    <div class="value good">{{ total_sum | price }} {{ currency }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Sotuvlar soni</div>
+    <div class="value">{{ sales_count }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Faol mahsulotlar</div>
+    <div class="value">{{ products_count }}</div>
+  </div>
+</div>
+
+<h2 class="section-title">📊 So'nggi sotuvlar</h2>
+<div class="panel">
+  {% if sales %}
+    {% for s in sales %}
+    <div class="row-item">
+      <div class="row-main">
+        <div class="row-title">{{ s.product_name }}</div>
+        <div class="row-sub">{{ s.created_at.strftime('%d.%m.%Y %H:%M') }} &middot; {{ s.quantity }} dona{% if s.sold_by_name %} &middot; {{ s.sold_by_name }}{% endif %}</div>
+      </div>
+      <div class="row-amount">{{ s.total_price | price }} {{ currency }}</div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty-state">Bu davr uchun hali sotuvlar yo'q.</div>
+  {% endif %}
+</div>
+
+<h2 class="section-title">🏆 Eng ko'p sotilgan (30 kun)</h2>
+<div class="panel">
+  {% if top_products %}
+    {% for p in top_products %}
+    <div class="row-item">
+      <div class="row-main">
+        <div class="row-title">{{ p.name }}</div>
+        <div class="row-sub">{{ p.total_qty }} dona sotildi</div>
+      </div>
+      <div class="row-amount">{{ p.total_sum | price }} {{ currency }}</div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty-state">Hali statistika yetarli emas.</div>
+  {% endif %}
+</div>
+
+{% endblock %}

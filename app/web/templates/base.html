@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Do'kon admin paneli{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <div class="brand">Hisob<span class="dot">·</span>Kitob</div>
+      <nav class="nav">
+        <a href="/" class="{% if active == 'dashboard' %}active{% endif %}">Bosh sahifa</a>
+        <a href="/products" class="{% if active == 'products' %}active{% endif %}">Mahsulotlar</a>
+        <a href="/sales" class="{% if active == 'sales' %}active{% endif %}">Sotuvlar</a>
+      </nav>
+    </div>
+
+    {% block content %}{% endblock %}
+
+    <footer>Do'kon admin paneli &middot; PostgreSQL + Telegram bot bilan sinxron</footer>
+  </div>
+</body>
+</html>
